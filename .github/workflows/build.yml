@@ -7,12 +7,18 @@ on:
       - LICENSE
       - .github/FUNDING.yml
     branches: [main, dev]
+    tags: ["v*"]
   pull_request:
     paths-ignore:
       - "**.md"
       - LICENSE
       - .github/FUNDING.yml
     branches: [main]
+  workflow_dispatch:
+
+# A tag releases the Windows cursors
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -55,3 +61,9 @@ jobs:
 
       - name: Building Bibata Cursors
         run: yarn build
+
+      - name: Releasing the Windows cursors
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" bin/Bibata-Modern-Mono-Windows.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Bibata Modern in a two-tone gray palette, for Windows."
